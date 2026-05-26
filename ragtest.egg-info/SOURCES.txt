@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+ragtest.egg-info/PKG-INFO
+ragtest.egg-info/SOURCES.txt
+ragtest.egg-info/dependency_links.txt
+ragtest.egg-info/requires.txt
+ragtest.egg-info/top_level.txt

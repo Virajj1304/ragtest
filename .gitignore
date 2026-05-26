@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+qdrant_db/
+temp_uploads/
+.pytest_cache/
