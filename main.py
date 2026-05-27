@@ -59,9 +59,9 @@ async def startup_event():
 # Pydantic models for request validation
 class QueryRequest(BaseModel):
     query: str
-    top_k: int = 5
-    use_hybrid: bool = True
-    use_reranker: bool = True
+    top_k: Optional[int] = None
+    use_hybrid: Optional[bool] = None
+    use_reranker: Optional[bool] = None
 
 class ConfigUpdateRequest(BaseModel):
     embedding_mode: Optional[str] = None
@@ -148,12 +148,19 @@ async def query_pipeline(request: QueryRequest, rag = Depends(get_components)):
     3. LLM synthesis & citation resolution
     """
     try:
+        # Resolve parameters from request or fall back to system defaults
+        top_k = request.top_k if request.top_k is not None else Config.DEFAULT_TOP_K
+        use_hybrid = request.use_hybrid if request.use_hybrid is not None else Config.DEFAULT_USE_HYBRID
+        use_reranker = request.use_reranker if request.use_reranker is not None else Config.DEFAULT_USE_RERANKER
+
+        print(f"[INFO] Processing query: '{request.query}' with parameters: top_k={top_k}, hybrid={use_hybrid}, reranker={use_reranker}")
+
         # Retrieve context passages
         retrieved_chunks = rag["retriever"].search(
             query=request.query,
-            top_k=request.top_k,
-            use_hybrid=request.use_hybrid,
-            use_reranker=request.use_reranker
+            top_k=top_k,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker
         )
         
         # Synthesize answer using generator

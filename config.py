@@ -27,6 +27,11 @@ class Config:
     DEFAULT_CHUNK_SIZE = int(os.getenv("DEFAULT_CHUNK_SIZE", "1000"))
     DEFAULT_CHUNK_OVERLAP = int(os.getenv("DEFAULT_CHUNK_OVERLAP", "200"))
     
+    # Retrieval Defaults
+    DEFAULT_TOP_K = int(os.getenv("DEFAULT_TOP_K", "5"))
+    DEFAULT_USE_HYBRID = os.getenv("DEFAULT_USE_HYBRID", "true").lower() in ("true", "1", "yes")
+    DEFAULT_USE_RERANKER = os.getenv("DEFAULT_USE_RERANKER", "true").lower() in ("true", "1", "yes")
+    
     # Directory paths
     BASE_DIR = Path(__file__).resolve().parent
     UPLOAD_DIR = BASE_DIR / "temp_uploads"

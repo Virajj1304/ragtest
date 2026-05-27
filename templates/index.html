@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Helix RAG Engine - Premium Dashboard</title>
+    <title>Helix RAG Engine - Modern Research Workspace</title>
     <!-- Modern Premium Typography -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #0d0b18 0%, #060913 100%);
-            --panel-bg: rgba(20, 24, 45, 0.45);
-            --panel-border: rgba(255, 255, 255, 0.08);
-            --panel-border-glow: rgba(147, 51, 234, 0.2);
+            --bg-sidebar: #06070a;
+            --bg-canvas: #0b0c10;
+            --panel-border: rgba(255, 255, 255, 0.04);
+            --panel-border-glow: rgba(59, 130, 246, 0.15);
             --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --accent: #8b5cf6;
-            --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-            --accent-glow: 0 0 20px rgba(139, 92, 246, 0.4);
+            --text-secondary: #8e95a2;
+            --accent: #0ea5e9;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            --accent-glow: 0 0 25px rgba(59, 130, 246, 0.2);
             --success: #10b981;
             --danger: #ef4444;
             --radius-lg: 16px;
             --radius-md: 12px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         * {
@@ -34,489 +34,425 @@
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-gradient);
+            background-color: var(--bg-canvas);
             color: var(--text-primary);
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
+            overflow: hidden;
         }
 
-        /* Ambient glowing backgrounds */
-        .ambient-glow-1 {
-            position: absolute;
-            top: -10%;
-            left: -10%;
-            width: 50vw;
-            height: 50vw;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(0,0,0,0) 70%);
-            pointer-events: none;
-            z-index: 0;
+        /* App Wrapper Layout */
+        .app-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            width: 100%;
+            height: 100vh;
+            position: relative;
         }
 
-        .ambient-glow-2 {
-            position: absolute;
-            bottom: -10%;
-            right: -10%;
-            width: 50vw;
-            height: 50vw;
-            background: radial-gradient(circle, rgba(236, 72, 153, 0.08) 0%, rgba(0,0,0,0) 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Glassmorphism Header */
-        header {
-            z-index: 10;
+        /* --- 1. Minimal Sidebar --- */
+        aside.sidebar {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--panel-border);
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+            padding: 1.75rem 1.25rem;
+            z-index: 10;
+            height: 100%;
+            gap: 1.75rem;
+        }
+
+        .sidebar-header {
+            display: flex;
             align-items: center;
-            padding: 1.25rem 2.5rem;
-            background: rgba(13, 11, 24, 0.5);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--panel-border);
+            justify-content: space-between;
         }
 
         .logo {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.65rem;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 700;
+            letter-spacing: 0.5px;
             background: var(--accent-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .logo i {
-            font-size: 1.75rem;
+            font-size: 1.35rem;
             background: var(--accent-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .connection-status {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-            border: 1px solid var(--panel-border);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--success);
-            box-shadow: 0 0 10px var(--success);
-        }
-
-        .status-dot.offline {
-            background: var(--danger);
-            box-shadow: 0 0 10px var(--danger);
-        }
-
-        /* Main Workspace Layout */
-        main {
-            flex: 1;
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 1.5rem;
-            padding: 1.5rem 2.5rem;
-            max-width: 1600px;
-            margin: 0 auto;
-            width: 100%;
-            z-index: 1;
-        }
-
-        /* Card / Glass Panel Base */
-        .glass-panel {
-            background: var(--panel-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--panel-border);
-            border-radius: var(--radius-lg);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-            transition: var(--transition);
-        }
-
-        .glass-panel:hover {
-            border-color: var(--panel-border-glow);
-        }
-
-        h2 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #fff;
-        }
-
-        h2 i {
-            color: #a78bfa;
-        }
-
-        /* Left Control Panel styling */
-        .control-sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            max-height: calc(100vh - 120px);
-            overflow-y: auto;
-            padding-right: 0.25rem;
-        }
-
-        /* Custom Scrollbars */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.02);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* Inputs & Interactive Elements */
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        label {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .input-wrapper i {
-            position: absolute;
-            left: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        input[type="text"], input[type="number"], select {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--panel-border);
-            border-radius: var(--radius-md);
-            padding: 0.75rem 1rem 0.75rem 2.25rem;
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.9rem;
-            transition: var(--transition);
-        }
-
-        input[type="text"]:focus, input[type="number"]:focus, select:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
-            background: rgba(255, 255, 255, 0.07);
-        }
-
-        /* Range sliders */
-        .slider-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--accent);
-            cursor: pointer;
-            box-shadow: var(--accent-glow);
-            transition: var(--transition);
-        }
-
-        /* Toggle Switches */
-        .toggle-group {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(255, 255, 255, 0.02);
-            padding: 0.75rem;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--panel-border);
-        }
-
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px;
-        }
-
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(255, 255, 255, 0.15);
-            transition: .3s;
-            border-radius: 34px;
-        }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .3s;
-            border-radius: 50%;
-        }
-
-        input:checked + .slider {
-            background: var(--accent-gradient);
-        }
-
-        input:checked + .slider:before {
-            transform: translateX(20px);
-        }
-
-        /* Drag & Drop File Upload Area */
+        /* Compact Upload Area in Sidebar */
         .upload-area {
-            border: 2px dashed rgba(255, 255, 255, 0.15);
-            border-radius: var(--radius-lg);
-            padding: 2rem 1.5rem;
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1rem;
             text-align: center;
             cursor: pointer;
             transition: var(--transition);
-            background: rgba(255, 255, 255, 0.01);
+            background: rgba(255, 255, 255, 0.005);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.5rem;
         }
 
         .upload-area:hover, .upload-area.dragover {
             border-color: var(--accent);
-            background: rgba(139, 92, 246, 0.05);
+            background: rgba(59, 130, 246, 0.02);
         }
 
         .upload-area i {
-            font-size: 2.25rem;
+            font-size: 1.5rem;
             background: var(--accent-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            transition: var(--transition);
+        }
+
+        .upload-area:hover i {
+            transform: translateY(-2px);
         }
 
         .upload-area p {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
         }
 
         .upload-area span {
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
         }
 
         /* Document list panel */
+        .document-list-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            overflow: hidden;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
         .document-list {
-            max-height: 180px;
+            flex: 1;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
+            padding-right: 0.1rem;
         }
 
         .document-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--panel-border);
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.02);
             padding: 0.6rem 0.85rem;
             border-radius: var(--radius-md);
             font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .document-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.06);
         }
 
         .document-item span {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            max-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .document-item i.fa-file-invoice {
+            color: var(--accent);
+            font-size: 0.85rem;
         }
 
         .delete-btn {
             background: none;
             border: none;
-            color: var(--danger);
+            color: rgba(255, 255, 255, 0.25);
             cursor: pointer;
-            opacity: 0.6;
+            padding: 0.2rem;
+            border-radius: 4px;
             transition: var(--transition);
         }
 
         .delete-btn:hover {
-            opacity: 1;
-            transform: scale(1.1);
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.08);
         }
 
-        /* Primary Action Buttons */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            background: var(--accent-gradient);
-            color: white;
-            border: none;
+        .btn-wipe {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.12);
+            color: rgba(248, 113, 113, 0.6);
+            font-size: 0.8rem;
+            padding: 0.6rem 1rem;
             border-radius: var(--radius-md);
-            padding: 0.8rem 1.5rem;
-            font-weight: 600;
             font-family: inherit;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
             transition: var(--transition);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--accent-glow);
+        .btn-wipe:hover {
+            background: rgba(239, 68, 68, 0.06);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #f87171;
         }
 
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--panel-border);
-            color: var(--text-primary);
-            box-shadow: none;
-        }
-
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        /* RAG Chat Core Engine Layout */
-        .chat-container {
+        /* --- 2. Main Canvas --- */
+        .workspace {
             display: flex;
             flex-direction: column;
-            height: calc(100vh - 120px);
-        }
-
-        .chat-messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .message {
-            display: flex;
-            flex-direction: column;
-            max-width: 80%;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .message.user {
-            align-self: flex-end;
-            align-items: flex-end;
-        }
-
-        .message.assistant {
-            align-self: flex-start;
-            align-items: flex-start;
-        }
-
-        .message-bubble {
-            padding: 1rem 1.25rem;
-            border-radius: var(--radius-lg);
-            font-size: 0.95rem;
-            line-height: 1.5;
+            height: 100vh;
+            background-color: var(--bg-canvas);
             position: relative;
         }
 
-        .message.user .message-bubble {
-            background: var(--accent-gradient);
-            color: white;
-            border-bottom-right-radius: 4px;
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+        /* Top bar on Canvas */
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            border-bottom: 1px solid var(--panel-border);
+            background-color: rgba(11, 12, 16, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 5;
         }
 
-        .message.assistant .message-bubble {
-            background: rgba(255, 255, 255, 0.04);
+        .workspace-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.4rem 0.85rem;
+            border-radius: 50px;
+            border: 1px solid var(--panel-border);
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse-success 2.5s infinite;
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+            animation: pulse-danger 2.5s infinite;
+        }
+
+        @keyframes pulse-success {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes pulse-danger {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* --- 3. Centered RAG Chat Stream --- */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .chat-messages {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 120px 1.5rem; /* bottom padding makes space for floating input */
+            display: flex;
+            flex-direction: column;
+            gap: 2.25rem;
+        }
+
+        /* Premium Conversation Blocks (Claude/ChatGPT style) */
+        .message {
+            display: flex;
+            gap: 1.25rem;
+            width: 100%;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.user .message-avatar {
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--panel-border);
             color: var(--text-primary);
-            border-bottom-left-radius: 4px;
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: var(--accent-glow);
+        }
+
+        .message-body {
+            display: flex;
+            flex-direction: column;
+            max-width: 82%;
+            gap: 0.35rem;
+        }
+
+        .message-sender {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+            color: var(--text-secondary);
+        }
+
+        .message.user .message-sender {
+            text-align: right;
+        }
+
+        .message-bubble {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        /* Assistant answers are directly laid out on canvas for extreme modernity */
+        .message.assistant .message-bubble {
+            padding: 0.2rem 0;
+        }
+
+        /* User bubbles are sleek glassy pills */
+        .message.user .message-bubble {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--panel-border);
+            padding: 0.9rem 1.25rem;
+            border-radius: var(--radius-lg);
+            border-top-right-radius: 4px;
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
 
         .message-time {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
-            margin-top: 0.35rem;
+            opacity: 0.6;
+            margin-top: 0.15rem;
         }
 
-        /* Retrieved Citations Debug Area */
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Expandable Citations Panels */
         .citations-container {
             width: 100%;
-            margin-top: 0.75rem;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 0.85rem;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
             border-radius: var(--radius-md);
             overflow: hidden;
             font-size: 0.85rem;
+            transition: var(--transition);
         }
 
         .citations-header {
-            background: rgba(255, 255, 255, 0.02);
-            padding: 0.5rem 1rem;
+            padding: 0.6rem 1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
             font-weight: 500;
             color: var(--accent);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
             user-select: none;
+            transition: var(--transition);
+        }
+
+        .citations-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+            color: #60a5fa;
         }
 
         .citations-header i {
             transition: var(--transition);
+            font-size: 0.75rem;
         }
 
         .citations-header.active i {
@@ -525,9 +461,11 @@
 
         .citations-content {
             display: none;
-            padding: 0.75rem;
+            padding: 0.75rem 0.85rem;
             flex-direction: column;
-            gap: 0.75rem;
+            gap: 0.65rem;
+            background: rgba(0, 0, 0, 0.12);
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
         }
 
         .citations-content.show {
@@ -535,10 +473,9 @@
         }
 
         .citation-chunk {
-            background: rgba(255, 255, 255, 0.02);
-            border-left: 3px solid var(--accent);
-            padding: 0.6rem;
-            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            border-left: 2.5px solid var(--accent);
+            padding: 0.5rem 0.75rem;
+            background: rgba(255, 255, 255, 0.005);
         }
 
         .chunk-meta {
@@ -551,49 +488,96 @@
         }
 
         .chunk-text {
-            color: rgba(255, 255, 255, 0.75);
-            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
             font-size: 0.8rem;
             white-space: pre-wrap;
         }
 
         /* Message Skeletons for Loading State */
         .skeleton {
-            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+            background: linear-gradient(90deg, rgba(255,255,255,0.01) 25%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.01) 75%);
             background-size: 200% 100%;
-            animation: loadingSkeleton 1.5s infinite;
+            animation: loadingSkeleton 1.6s infinite;
             border-radius: 4px;
         }
 
         .skeleton-line-1 { height: 16px; width: 250px; margin-bottom: 8px; }
-        .skeleton-line-2 { height: 16px; width: 200px; margin-bottom: 8px; }
-        .skeleton-line-3 { height: 16px; width: 150px; }
+        .skeleton-line-2 { height: 16px; width: 180px; margin-bottom: 8px; }
+        .skeleton-line-3 { height: 16px; width: 110px; }
 
-        /* Chat Input Box Section */
+        /* --- 4. Floating Modern Input Pill --- */
+        .input-bar-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0 1.5rem 2.25rem 1.5rem;
+            background: linear-gradient(180deg, rgba(11, 12, 16, 0) 0%, rgba(11, 12, 16, 0.9) 60%, rgba(11, 12, 16, 1) 100%);
+            z-index: 4;
+            pointer-events: none; /* Let background clicks pass through */
+        }
+
         .chat-input-area {
-            padding: 1rem;
-            border-top: 1px solid var(--panel-border);
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(18, 20, 26, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 0.5rem;
             display: flex;
-            gap: 0.75rem;
-            background: rgba(13, 11, 24, 0.2);
-            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            pointer-events: auto; /* Enable interaction */
         }
 
         .chat-input-area input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--panel-border);
-            border-radius: var(--radius-md);
-            padding: 0.85rem 1.25rem;
+            background: transparent;
+            border: none;
+            padding: 0.75rem 1rem;
             color: white;
             font-family: inherit;
-            transition: var(--transition);
+            font-size: 0.95rem;
         }
 
         .chat-input-area input:focus {
             outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 10px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Circular Send Button */
+        .btn-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .btn-send:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .btn-send:active {
+            transform: scale(0.95);
+        }
+
+        .btn-send i {
+            font-size: 0.95rem;
+            margin-left: 2px;
         }
 
         /* Toast Notifications */
@@ -601,18 +585,21 @@
             position: fixed;
             bottom: 2rem;
             right: 2rem;
-            background: rgba(20, 24, 45, 0.9);
+            background: rgba(6, 7, 10, 0.95);
+            backdrop-filter: blur(8px);
             border: 1px solid var(--success);
-            padding: 1rem 1.5rem;
+            padding: 0.85rem 1.35rem;
             border-radius: var(--radius-md);
             color: #fff;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            gap: 0.65rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
             transform: translateY(150%);
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 1000;
+            font-size: 0.85rem;
+            font-weight: 500;
         }
 
         .toast.show {
@@ -623,8 +610,9 @@
             border-color: var(--danger);
         }
 
+        /* CSS Keyframe Animations */
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -632,139 +620,102 @@
             0% { background-position: 200% 0; }
             100% { background-position: -200% 0; }
         }
+
+        /* Responsive Layout Design */
+        @media (max-width: 900px) {
+            .app-wrapper {
+                grid-template-columns: 1fr;
+            }
+            aside.sidebar {
+                display: none; /* Responsive toggle would usually handle this, simple collapse for minimal mobile */
+            }
+            .chat-messages {
+                padding: 1.5rem 1rem 120px 1rem;
+            }
+            .workspace-header {
+                padding: 1rem 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="ambient-glow-1"></div>
-    <div class="ambient-glow-2"></div>
 
-    <header>
-        <div class="logo">
-            <i class="fa-solid fa-dna"></i>
-            <span>HELIX RAG</span>
-        </div>
-        <div class="connection-status">
-            <div class="status-dot" id="statusDot"></div>
-            <span id="statusText">System Active</span>
-        </div>
-    </header>
-
-    <main>
-        <!-- Sidebar Controls Panel -->
-        <section class="control-sidebar">
-            <!-- 1. Connection / API Config -->
-            <div class="glass-panel">
-                <h2><i class="fa-solid fa-key"></i> Credentials</h2>
-                <div class="form-group">
-                    <label for="apiKey">Gemini API Key</label>
-                    <div class="input-wrapper">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="text" id="apiKey" placeholder="Paste API Key here..." onchange="updateConfig()">
-                    </div>
+    <div class="app-wrapper">
+        <!-- 1. Minimal Borderless Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-dna"></i>
+                    <span>HELIX RAG</span>
                 </div>
             </div>
-
-            <!-- 2. RAG Knobs & Settings -->
-            <div class="glass-panel">
-                <h2><i class="fa-solid fa-sliders"></i> Retrieval Parameters</h2>
-                
-                <div class="form-group">
-                    <div class="slider-header">
-                        <span>Chunk Size (chars)</span>
-                        <span id="chunkSizeVal">1000</span>
-                    </div>
-                    <input type="range" id="chunkSize" min="200" max="3000" step="100" value="1000" oninput="document.getElementById('chunkSizeVal').innerText = this.value" onchange="updateConfig()">
-                </div>
-
-                <div class="form-group">
-                    <div class="slider-header">
-                        <span>Chunk Overlap</span>
-                        <span id="chunkOverlapVal">200</span>
-                    </div>
-                    <input type="range" id="chunkOverlap" min="0" max="1000" step="50" value="200" oninput="document.getElementById('chunkOverlapVal').innerText = this.value" onchange="updateConfig()">
-                </div>
-
-                <div class="form-group">
-                    <div class="slider-header">
-                        <span>Top K Documents</span>
-                        <span id="topKVal">5</span>
-                    </div>
-                    <input type="range" id="topK" min="1" max="15" step="1" value="5" oninput="document.getElementById('topKVal').innerText = this.value">
-                </div>
-
-                <div class="toggle-group">
-                    <div class="form-group">
-                        <label style="color: #fff;">Hybrid Retrieval</label>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Combine Dense + Sparse BM25</span>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="hybridSearch" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="toggle-group">
-                    <div class="form-group">
-                        <label style="color: #fff;">Cross-Encoder Reranker</label>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary);">Local Deep Learning re-ranking</span>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="useReranker" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
+            
+            <div class="upload-area" id="dropzone">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Add Research Files</p>
+                <span>Drag & drop or click</span>
+                <input type="file" id="fileInput" style="display: none;" accept=".pdf,.txt,.md,.docx,.doc,.json">
             </div>
 
-            <!-- 3. Document Ingestion Panel -->
-            <div class="glass-panel">
-                <h2><i class="fa-solid fa-folder-open"></i> Document Index</h2>
-                
-                <div class="upload-area" id="dropzone">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <p>Drag & Drop files here</p>
-                    <span>PDF, TXT, MD, DOCX, JSON</span>
-                    <input type="file" id="fileInput" style="display: none;" accept=".pdf,.txt,.md,.docx,.doc,.json">
-                </div>
-
+            <div class="document-list-container">
+                <div class="section-label">Knowledge Base</div>
                 <div class="document-list" id="documentList">
                     <!-- Loaded document items populated dynamically -->
                 </div>
-
-                <button class="btn btn-outline" style="border-color: rgba(239, 68, 68, 0.3); color: #f87171;" onclick="resetDatabase()">
-                    <i class="fa-solid fa-trash-can"></i> WIPE DATABASE
-                </button>
             </div>
-        </section>
 
-        <!-- Right Side: RAG Dynamic Chat Workspace -->
-        <section class="glass-panel chat-container">
-            <h2><i class="fa-solid fa-comments"></i> Helix Research Workspace</h2>
-            
-            <div class="chat-messages" id="chatMessages">
-                <!-- Sample system greeting on first load -->
-                <div class="message assistant">
-                    <div class="message-bubble">
-                        Hello! Welcome to your advanced <strong>Helix RAG Workspace</strong>. 🧬<br><br>
-                        Here's how to begin:
-                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
-                            <li>Fill out your <strong>Gemini API Key</strong> in the credentials card if you want to use cloud capabilities.</li>
-                            <li>Upload your research papers, documentation or meeting logs using the file dropzone.</li>
-                            <li>Tweak retrieval chunk sizes or turn on <strong>Hybrid Search</strong> / **Cross-Encoder Reranking** for optimal query alignment.</li>
-                        </ul>
+            <button class="btn-wipe" onclick="resetDatabase()">
+                <i class="fa-solid fa-trash-can"></i> WIPE KNOWLEDGE
+            </button>
+        </aside>
+
+        <!-- 2. Main RAG Research Canvas -->
+        <div class="workspace">
+            <header class="workspace-header">
+                <h1>Helix Research Workspace</h1>
+                <div class="connection-status">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">System Active</span>
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    
+                    <!-- Modern assistant system greeting -->
+                    <div class="message assistant">
+                        <div class="message-avatar">🧬</div>
+                        <div class="message-body">
+                            <div class="message-sender">Helix System</div>
+                            <div class="message-bubble">
+                                Welcome to your **Helix RAG Workspace**. 🧬<br><br>
+                                This system runs on a **high-privacy, minimal engine** where all credentials and configurations are handled securely on the server-side.
+                                <br><br>
+                                <strong>To begin your research:</strong>
+                                <ul style="margin-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.45rem; list-style-type: square;">
+                                    <li>Upload your research papers, notes, or documentation using the <strong>Knowledge Base</strong> panel on the left.</li>
+                                    <li>Ask context-grounded questions. The engine will retrieve precise context passages, formulate answers, and cite sources automatically.</li>
+                                </ul>
+                            </div>
+                            <div class="message-time">System</div>
+                        </div>
                     </div>
-                    <div class="message-time">System</div>
+
                 </div>
             </div>
 
-            <div class="chat-input-area">
-                <input type="text" id="userInput" placeholder="Ask questions based on your uploaded research files..." onkeydown="if(event.key==='Enter') sendMessage()">
-                <button class="btn" onclick="sendMessage()">
-                    <span>SEND</span>
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
+            <!-- 3. Floating Glassy Chat Input Pill -->
+            <div class="input-bar-wrapper">
+                <div class="chat-input-area">
+                    <input type="text" id="userInput" placeholder="Ask questions based on your uploaded research files..." onkeydown="if(event.key==='Enter') sendMessage()">
+                    <button class="btn-send" onclick="sendMessage()" title="Send query">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
             </div>
-        </section>
-    </main>
+
+        </div>
+    </div>
 
     <!-- UI Toast Element -->
     <div class="toast" id="toast">
@@ -791,6 +742,8 @@
             loadSystemConfig();
             loadIndexedDocuments();
             setupDropzone();
+            // Focus input immediately for premium usability
+            userInput.focus();
         });
 
         // Toast Helpers
@@ -816,66 +769,30 @@
             }, 3000);
         }
 
-        // Connect API Config to Frontend States
+        // Verify Engine State with Backend config
         async function loadSystemConfig() {
             try {
                 const res = await fetch(`${BASE_API}/config`);
                 if (res.ok) {
                     const data = await res.json();
-                    document.getElementById("chunkSize").value = data.default_chunk_size;
-                    document.getElementById("chunkSizeVal").innerText = data.default_chunk_size;
-                    document.getElementById("chunkOverlap").value = data.default_chunk_overlap;
-                    document.getElementById("chunkOverlapVal").innerText = data.default_chunk_overlap;
                     
-                    if (data.gemini_api_key_set) {
-                        document.getElementById("apiKey").value = "••••••••••••••••••••";
+                    // Display system health based on API key load status
+                    if (data.gemini_api_key_set || data.llm_provider === "local") {
                         statusDot.className = "status-dot";
-                        statusText.innerText = "System Active";
+                        statusText.innerText = data.llm_provider === "local" ? "Active (Local)" : "Active";
                     } else {
                         statusDot.className = "status-dot offline";
-                        statusText.innerText = "Keys Missing";
+                        statusText.innerText = "Key Missing (.env)";
                     }
                 }
             } catch (err) {
                 console.error("Failed to load config:", err);
+                statusDot.className = "status-dot offline";
+                statusText.innerText = "Offline";
             }
         }
 
-        async function updateConfig() {
-            const apiKey = document.getElementById("apiKey").value.trim();
-            const chunkSize = parseInt(document.getElementById("chunkSize").value);
-            const chunkOverlap = parseInt(document.getElementById("chunkOverlap").value);
-
-            const payload = {
-                default_chunk_size: chunkSize,
-                default_chunk_overlap: chunkOverlap
-            };
-
-            // Avoid sending bullet indicators
-            if (apiKey && apiKey !== "••••••••••••••••••••") {
-                payload.gemini_api_key = apiKey;
-            }
-
-            try {
-                const res = await fetch(`${BASE_API}/config`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                
-                if (res.ok) {
-                    showToast("RAG parameters synchronized successfully.");
-                    loadSystemConfig();
-                } else {
-                    const data = await res.json();
-                    showToast(data.detail || "Failed to sync config.", true);
-                }
-            } catch (err) {
-                showToast("Connection to backend server lost.", true);
-            }
-        }
-
-        // List Documents
+        // List Indexed Documents
         async function loadIndexedDocuments() {
             try {
                 const res = await fetch(`${BASE_API}/documents`);
@@ -883,8 +800,8 @@
                     const data = await res.json();
                     docListContainer.innerHTML = "";
                     
-                    if (data.documents.length === 0) {
-                        docListContainer.innerHTML = `<span style="font-size:0.75rem; color:rgba(255,255,255,0.25); text-align:center;">No documents uploaded yet.</span>`;
+                    if (!data.documents || data.documents.length === 0) {
+                        docListContainer.innerHTML = `<span style="font-size:0.75rem; color:rgba(255,255,255,0.15); text-align:center; padding: 2rem 0; font-style: italic;">No documents uploaded.</span>`;
                         return;
                     }
 
@@ -893,8 +810,8 @@
                         div.className = "document-item";
                         div.innerHTML = `
                             <span><i class="fa-solid fa-file-invoice"></i> ${doc}</span>
-                            <button class="delete-btn" onclick="deleteDocument('${doc}')">
-                                <i class="fa-solid fa-trash"></i>
+                            <button class="delete-btn" onclick="deleteDocument('${doc}')" title="Delete document">
+                                <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
                         docListContainer.appendChild(div);
@@ -902,11 +819,12 @@
                 }
             } catch (err) {
                 console.error(err);
+                docListContainer.innerHTML = `<span style="font-size:0.75rem; color:var(--danger); text-align:center; padding: 1rem 0;">Error loading corpus.</span>`;
             }
         }
 
         async function deleteDocument(name) {
-            if (!confirm(`Are you sure you want to delete ${name} from the index?`)) return;
+            if (!confirm(`Are you sure you want to delete "${name}" from the RAG index?`)) return;
             try {
                 const res = await fetch(`${BASE_API}/documents/${name}`, { method: "DELETE" });
                 if (res.ok) {
@@ -921,7 +839,7 @@
         }
 
         async function resetDatabase() {
-            if (!confirm("Are you absolutely sure? This will delete ALL indexed documents and vectors permanently.")) return;
+            if (!confirm("Are you absolutely sure? This will delete ALL indexed documents and vector points permanently from the workspace.")) return;
             try {
                 const res = await fetch(`${BASE_API}/reset`, { method: "POST" });
                 if (res.ok) {
@@ -935,7 +853,7 @@
             }
         }
 
-        // File dropzone logic
+        // File drag and drop dropzone logic
         function setupDropzone() {
             dropzone.addEventListener("click", () => fileInput.click());
             
@@ -966,8 +884,6 @@
         async function uploadFile(file) {
             const formData = new FormData();
             formData.append("file", file);
-            formData.append("chunk_size", document.getElementById("chunkSize").value);
-            formData.append("chunk_overlap", document.getElementById("chunkOverlap").value);
 
             showToast(`Uploading and indexing: ${file.name}...`);
             
@@ -979,7 +895,7 @@
 
                 if (res.ok) {
                     const data = await res.json();
-                    showToast(`Success! Ingested ${data.chunks_created} chunks.`);
+                    showToast(`Success! Ingested ${data.chunks_created} chunks from "${file.name}".`);
                     loadIndexedDocuments();
                 } else {
                     const data = await res.json();
@@ -990,7 +906,7 @@
             }
         }
 
-        // Chat Interface Interaction
+        // RAG Chat Pipeline
         async function sendMessage() {
             const queryText = userInput.value.trim();
             if (!queryText) return;
@@ -999,40 +915,37 @@
             appendMessage(queryText, "user");
             userInput.value = "";
 
-            // Render Loading Bubble for Assistant
+            // Render Loader skeleton bubble
             const loadingId = "loader_" + Date.now();
             const loaderDiv = document.createElement("div");
             loaderDiv.className = "message assistant";
             loaderDiv.id = loadingId;
             loaderDiv.innerHTML = `
-                <div class="message-bubble skeleton" style="min-width: 250px;">
-                    <div class="skeleton-line-1 skeleton"></div>
-                    <div class="skeleton-line-2 skeleton"></div>
-                    <div class="skeleton-line-3 skeleton"></div>
+                <div class="message-avatar">🧬</div>
+                <div class="message-body">
+                    <div class="message-sender">Helix Brain</div>
+                    <div class="message-bubble skeleton" style="min-width: 260px;">
+                        <div class="skeleton-line-1 skeleton"></div>
+                        <div class="skeleton-line-2 skeleton"></div>
+                        <div class="skeleton-line-3 skeleton"></div>
+                    </div>
+                    <div class="message-time">Pending</div>
                 </div>
-                <div class="message-time">Helix Brain</div>
             `;
             chatMessages.appendChild(loaderDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            // Grab parameters from inputs
-            const topK = parseInt(document.getElementById("topK").value);
-            const hybrid = document.getElementById("hybridSearch").checked;
-            const reranker = document.getElementById("useReranker").checked;
 
             try {
                 const res = await fetch(`${BASE_API}/query`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        query: queryText,
-                        top_k: topK,
-                        use_hybrid: hybrid,
-                        use_reranker: reranker
+                        query: queryText
                     })
                 });
 
-                document.getElementById(loadingId).remove();
+                const loaderElement = document.getElementById(loadingId);
+                if (loaderElement) loaderElement.remove();
 
                 if (res.ok) {
                     const data = await res.json();
@@ -1042,8 +955,9 @@
                     appendMessage(data.detail || "A pipeline failure occurred.", "assistant");
                 }
             } catch (err) {
-                document.getElementById(loadingId).remove();
-                appendMessage("Failed to connect to backend engine. Is uvicorn running?", "assistant");
+                const loaderElement = document.getElementById(loadingId);
+                if (loaderElement) loaderElement.remove();
+                appendMessage("Failed to connect to backend engine. Please check if your server is running.", "assistant");
             }
         }
 
@@ -1051,23 +965,26 @@
             const msgDiv = document.createElement("div");
             msgDiv.className = `message ${sender}`;
             
-            // Format time
+            // Format timestamps
             const now = new Date();
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             let htmlContent = `
-                <div class="message-bubble">
-                    ${formatText(text)}
-                </div>
+                <div class="message-avatar">${sender === "user" ? "U" : "🧬"}</div>
+                <div class="message-body">
+                    <div class="message-sender">${sender === "user" ? "You" : "Helix Brain"}</div>
+                    <div class="message-bubble">
+                        ${formatText(text)}
+                    </div>
             `;
 
-            // Append dynamic sources if present
+            // Append retrieved citation drawers if present (Helix citation utility)
             if (chunks && chunks.length > 0) {
                 const citationId = "cit_" + Date.now() + Math.random().toString(36).substr(2, 5);
                 htmlContent += `
                     <div class="citations-container">
                         <div class="citations-header" onclick="toggleCitations('${citationId}')" id="hdr_${citationId}">
-                            <span><i class="fa-solid fa-magnifying-glass-chart"></i> Retrieved Chunks & Citations (${chunks.length})</span>
+                            <span><i class="fa-solid fa-magnifying-glass-chart"></i> Retrieved Citations (${chunks.length})</span>
                             <i class="fa-solid fa-chevron-down"></i>
                         </div>
                         <div class="citations-content" id="${citationId}">
@@ -1079,7 +996,7 @@
                         <div class="citation-chunk">
                             <div class="chunk-meta">
                                 <span>#${index + 1} - ${chunk.metadata.source} (Seq: ${chunk.metadata.sequence_number})</span>
-                                <span style="color:var(--accent);">Score: ${score}</span>
+                                <span style="color:var(--accent); font-weight:700;">Score: ${score}</span>
                             </div>
                             <div class="chunk-text">${escapeHtml(chunk.text)}</div>
                         </div>
@@ -1092,7 +1009,10 @@
                 `;
             }
 
-            htmlContent += `<div class="message-time">${sender === "user" ? "You" : "Helix Brain"} • ${timeStr}</div>`;
+            htmlContent += `
+                    <div class="message-time">${timeStr}</div>
+                </div>
+            `;
             msgDiv.innerHTML = htmlContent;
 
             chatMessages.appendChild(msgDiv);
@@ -1106,16 +1026,23 @@
             header.classList.toggle("active");
         }
 
-        // Formatting utilities
+        // Factual text citation formatting
         function formatText(text) {
-            // Replace newlines with <br>
-            let formatted = text.replace(/\n/g, "<br>");
+            // Escape original HTML first to prevent any script injections
+            let escaped = escapeHtml(text);
+            
+            // Replace double newlines with spacing and single newlines with br
+            let formatted = escaped.replace(/\n\n/g, '<br><div style="height:0.5rem"></div>');
+            formatted = formatted.replace(/\n/g, "<br>");
+            
             // Format bold **text**
             formatted = formatted.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-            // Format simple lists
-            formatted = formatted.replace(/-\s(.*?)(<br>|$)/g, "• $1$2");
-            // Format citations bracketed [doc.pdf]
-            formatted = formatted.replace(/\[([^\]]+?\.(?:pdf|txt|md|docx|doc|json))\]/g, '<span style="background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.4); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-weight:600; color: #c084fc;">$1</span>');
+            
+            // Format lists
+            formatted = formatted.replace(/(?:^|<br>)-\s(.*?)(?=<br>|$)/g, '$&').replace(/-\s(.*?)(?=<br>|$)/g, "• $1");
+            
+            // Format bracketed citation markers e.g. [paper.pdf]
+            formatted = formatted.replace(/\[([^\]]+?\.(?:pdf|txt|md|docx|doc|json))\]/g, '<span style="background: rgba(96, 165, 250, 0.12); border: 1px solid rgba(96, 165, 250, 0.35); padding: 0.15rem 0.4rem; border-radius: 6px; font-size: 0.75rem; font-weight:600; color: #60a5fa; margin: 0 2px;">$1</span>');
             return formatted;
         }
 
